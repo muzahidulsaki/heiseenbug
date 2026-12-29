@@ -9,6 +9,7 @@ use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -76,4 +77,30 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/services/{service}', [ServiceController::class, 'update'])->name('services.update');
         Route::delete('/services/{service}', [ServiceController::class, 'destroy'])->name('services.destroy');
     });
+});
+
+// Temporary one-time setup route for cPanel without Terminal access.
+// Remove this route after running it once on production.
+Route::get('/setup-admin-once', function (Request $request) {
+    abort_unless(hash_equals('heiseenbug-setup-2026', (string) $request->query('key', '')), 403);
+
+    $output = [];
+
+    Artisan::call('migrate', ['--force' => true]);
+    $output[] = "=== MIGRATE ===\n".trim(Artisan::output());
+
+    Artisan::call('db:seed', ['--force' => true]);
+    $output[] = "=== DB:SEED ===\n".trim(Artisan::output());
+
+    try {
+        Artisan::call('storage:link');
+        $output[] = "=== STORAGE:LINK ===\n".trim(Artisan::output());
+    } catch (\Throwable $e) {
+        $output[] = "=== STORAGE:LINK (skipped) ===\n".$e->getMessage();
+    }
+
+    Artisan::call('optimize:clear');
+    $output[] = "=== OPTIMIZE:CLEAR ===\n".trim(Artisan::output());
+
+    return response(implode("\n\n", $output), 200, ['Content-Type' => 'text/plain']);
 });
