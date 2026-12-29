@@ -2,10 +2,16 @@ import React from 'react';
 import { ServiceCard } from './ServiceCard';
 import { SectionHeading } from '../ui/SectionHeading';
 import { Reveal } from '../ui/Reveal';
-import { services } from '../../data/services';
+import { services as fallbackServices } from '../../data/services';
+import type { Service } from '../../types/content';
 import { ArrowUpRightIcon, MessageSquarePlusIcon } from 'lucide-react';
 
-export function Services() {
+type ServicesProps = {
+  items?: Service[];
+};
+
+export function Services({ items }: ServicesProps) {
+  const services = items && items.length > 0 ? items : fallbackServices;
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -30,7 +36,7 @@ export function Services() {
 
         <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {services.map((service, i) => (
-            <li key={service.id}>
+            <li key={service.slug ?? `${service.id}-${i}`}>
               <Reveal delay={i * 0.05}>
                 <ServiceCard service={service} />
               </Reveal>

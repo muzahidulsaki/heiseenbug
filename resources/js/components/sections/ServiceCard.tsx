@@ -39,7 +39,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
   const frontBtn = useRef<HTMLButtonElement>(null);
   const backBtn = useRef<HTMLButtonElement>(null);
   const hasInteracted = useRef(false);
-  const Icon = ICONS[service.id];
+  const Icon = ICONS[service.id] ?? BrainCircuitIcon;
 
   useEffect(() => {
     if (!hasInteracted.current) return;
