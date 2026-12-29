@@ -1,0 +1,9 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/latifaab/heiseenbug
+    - export PHP_BIN=$(command -v ea-php84 || command -v ea-php83 || command -v /usr/local/bin/ea-php84 || command -v /usr/local/bin/ea-php83 || command -v php)
+    - cd $DEPLOYPATH && $PHP_BIN artisan migrate --force
+    - cd $DEPLOYPATH && $PHP_BIN artisan db:seed --force
+    - cd $DEPLOYPATH && ($PHP_BIN artisan storage:link || true)
+    - cd $DEPLOYPATH && $PHP_BIN artisan optimize:clear
