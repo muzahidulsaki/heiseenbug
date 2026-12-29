@@ -9,6 +9,7 @@ import {
   LogOutIcon,
   MenuIcon,
   MoonIcon,
+  ReceiptTextIcon,
   SunIcon,
   XIcon,
   CheckCircle2Icon,
@@ -101,6 +102,12 @@ export function AdminLayout({ title, label, actions, children }: AdminLayoutProp
       href: '/admin/services',
       icon: LayersIcon,
       active: url.startsWith('/admin/services'),
+    },
+    {
+      name: 'Vouchers',
+      href: '/admin/vouchers',
+      icon: ReceiptTextIcon,
+      active: url.startsWith('/admin/vouchers'),
     },
   ];
 

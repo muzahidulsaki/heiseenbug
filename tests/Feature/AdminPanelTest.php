@@ -6,6 +6,7 @@ use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -183,5 +184,56 @@ class AdminPanelTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('services', ['id' => $service->id]);
+    }
+
+    public function test_admin_can_crud_and_print_vouchers(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post('/admin/vouchers', [
+                'voucher_number' => 'HSB-2026-0001',
+                'issue_date' => '2026-12-30',
+                'status' => 'paid',
+                'client_name' => 'Tanvir Ahmed',
+                'client_company' => 'Apex Retail Ltd.',
+                'client_email' => 'tanvir@apex.com',
+                'currency' => 'BDT',
+                'items' => [
+                    [
+                        'service' => 'AI & Automation',
+                        'description' => 'Invoice extraction workflow',
+                        'qty' => 1,
+                        'unit_price' => 50000,
+                    ],
+                    [
+                        'service' => 'Support & Training',
+                        'description' => 'Team onboarding',
+                        'qty' => 2,
+                        'unit_price' => 5000,
+                    ],
+                ],
+                'discount' => 5000,
+                'tax_percent' => 10,
+                'payment_method' => 'Bank Transfer',
+            ])
+            ->assertRedirect();
+
+        $voucher = Voucher::query()->where('voucher_number', 'HSB-2026-0001')->firstOrFail();
+
+        $this->assertSame(60000.0, (float) $voucher->subtotal);
+        $this->assertSame(5500.0, (float) $voucher->tax_amount);
+        $this->assertSame(60500.0, (float) $voucher->total);
+        $this->assertSame(60500.0, (float) $voucher->paid_amount);
+
+        $this->actingAs($admin)
+            ->get("/admin/vouchers/{$voucher->id}/print")
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->delete("/admin/vouchers/{$voucher->id}")
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('vouchers', ['id' => $voucher->id]);
     }
 }
