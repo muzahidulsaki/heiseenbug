@@ -1,18 +1,27 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ProjectCard } from './ProjectCard';
 import { ProjectModal } from './ProjectModal';
 import { SectionHeading } from '../ui/SectionHeading';
-import { projects } from '../../data/projects';
+import { projects as fallbackProjects } from '../../data/projects';
 import type { Project, ProjectCategory } from '../../types/content';
 
 type Filter = 'All' | ProjectCategory;
-const FILTERS: Filter[] = ['All', 'AI', 'Automation', 'EdTech', 'ERP'];
 
-export function Portfolio() {
+type PortfolioProps = {
+  items?: Project[];
+};
+
+export function Portfolio({ items }: PortfolioProps) {
+  const projects = items && items.length > 0 ? items : fallbackProjects;
   const [filter, setFilter] = useState<Filter>('All');
   const [selected, setSelected] = useState<Project | null>(null);
   const close = useCallback(() => setSelected(null), []);
+
+  const filters = useMemo<Filter[]>(() => {
+    const categories = Array.from(new Set(projects.map((p) => p.category)));
+    return ['All', ...categories];
+  }, [projects]);
 
   const visible = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
   const countFor = (f: Filter) => f === 'All' ? projects.length : projects.filter((p) => p.category === f).length;
@@ -23,7 +32,7 @@ export function Portfolio() {
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading id="work-title" label="// case studies" title="Bugs found. Systems shipped." />
           <div role="group" aria-label="Filter projects by category" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 lg:pb-6">
-            {FILTERS.map((f) => {
+            {filters.map((f) => {
               const active = f === filter;
               return (
                 <button

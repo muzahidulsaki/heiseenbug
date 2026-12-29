@@ -12,5 +12,6 @@ class ContactMessage extends Model
         'service',
         'message',
         'status',
+        'notes',
     ];
 }

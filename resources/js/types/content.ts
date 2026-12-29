@@ -12,6 +12,7 @@ export type ServiceId =
 
 export type Service = {
   id: ServiceId;
+  slug?: string;
   label: string;
   title: string;
   tagline: string;

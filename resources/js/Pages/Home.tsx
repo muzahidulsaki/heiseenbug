@@ -13,6 +13,7 @@ import { TechMarquee } from '../components/sections/TechMarquee';
 import { Testimonials } from '../components/sections/Testimonials';
 import { Contact } from '../components/sections/Contact';
 import { RingDivider } from '../components/brand/RingDivider';
+import type { Project, Service } from '../types/content';
 
 type AccentColor = 'lime' | 'orange';
 type ThemeMode = 'light' | 'dark';
@@ -21,9 +22,17 @@ type HomeProps = {
   accent?: AccentColor;
   defaultTheme?: ThemeMode;
   customCursor?: boolean;
+  projects?: Project[];
+  services?: Service[];
 };
 
-export default function Home({ accent = 'lime', defaultTheme = 'light', customCursor = true }: HomeProps) {
+export default function Home({
+  accent = 'lime',
+  defaultTheme = 'light',
+  customCursor = true,
+  projects,
+  services,
+}: HomeProps) {
   useEffect(() => {
     document.documentElement.dataset.accent = accent;
   }, [accent]);
@@ -41,10 +50,10 @@ export default function Home({ accent = 'lime', defaultTheme = 'light', customCu
         <Navbar />
         <main id="main">
           <Hero />
-          <Services />
+          <Services items={services} />
           <About />
           <RingDivider />
-          <Portfolio />
+          <Portfolio items={projects} />
           <Process />
           <TechMarquee />
           <Testimonials />
