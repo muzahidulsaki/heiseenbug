@@ -4,10 +4,10 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 
-const appName = import.meta.env.VITE_APP_NAME || 'HeiSeenBug';
+const appName = 'HeiSeenBug';
 
 createInertiaApp({
-    title: (title) => title ? `${title} - ${appName}` : appName,
+    title: (title) => (title && title !== appName ? `${title} - ${appName}` : appName),
     resolve: async (name) => {
         const pages = import.meta.glob('./Pages/**/*.tsx');
         const importPage = pages[`./Pages/${name}.tsx`];

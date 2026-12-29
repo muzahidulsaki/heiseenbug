@@ -39,7 +39,7 @@ export default function Home({
 
   return (
     <ThemeProvider defaultTheme={defaultTheme}>
-      <Head title="HeiSeenBug Tech Portfolio" />
+      <Head title="HeiSeenBug" />
       <div className="min-h-screen w-full bg-bg text-fg">
         <a
           href="#main"
