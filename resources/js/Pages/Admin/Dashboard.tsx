@@ -253,6 +253,12 @@ export default function Dashboard({ stats, recentMessages, recentProjects }: Das
             <p className="font-mono text-xs text-muted">// quick links</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link
+                href="/admin/vouchers"
+                className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-transform hover:scale-[1.02]"
+              >
+                + Create Voucher
+              </Link>
+              <Link
                 href="/admin/projects"
                 className="rounded-full bg-fg px-4 py-2 text-xs font-semibold text-bg transition-colors hover:bg-accent hover:text-accent-fg"
               >
